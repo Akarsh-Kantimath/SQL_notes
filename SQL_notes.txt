@@ -1,0 +1,262 @@
+select sname, per
+from student;
+--------------------
+
+to display all the columns
+select * from student;
+----------------------
+
+select salary+100 newsalary
+from emp;
+------------------------------
+
+ascending and descending
+select ename, job, salary
+from emp
+order by salary asc;
+=====
+
+select ename, job, salary
+from emp
+order by salary desc;
+=====
+
+select salary+100 newsalary
+from emp
+order by newsalary desc;
+----------------------------
+
+select distinct ename
+from emp;
+======
+
+select distinct salary, job
+from emp;
+---------------------------
+
+order of execution of clause
+from ---- 1
+where ---- 2 (we can't write alias name like newsalary in where clause because it gets executed before select statement)
+select ---- 3
+order by ---- 4 (where as in order by clause, we can write alias name, as it gets executed after the select clause)
+--------------------------------------------------------------------------------------------------------------------------------
+
+select * 
+from emp
+where salary < 3000
+order by salary desc;
+-----------------------------
+
+Case manipulation
+select *
+from emp
+where upper(job) = 'salesman';
+or where lower(job) = 'SALESMAN';
+or where initcap(job) = 'SalesMAN';
+-----------------------------------------
+
+select *
+from emp
+where hiredate < '01-NOV-85'
+-----------------------------------
+
+concatenate
+select 'Hello '||ename||' employee '||salary||' and the job is '||job
+from emp;
+O/P: Hello Akarsh employee 3000 and the job is QA Engineer
+--------------------------------------------------------------------------------
+
+AND OR NOT
+from * 
+from emp
+where sal > 3000 and hiredate > '31-DEC-1980'
+====
+
+select *
+from emp
+where (deptno = 10 or deptno = 20) and salary > 3000;
+-----------------------------------------------------------
+
+Order of execution of operators
+1. Arithmetic operator +, -, *, /
+2. Concatenation operator ||
+3. Relational operator <, >, <=, >=, =, !=
+4. Special operator IN, BETWEEN, LIKE, IS
+5. Logical operator AND, OR, NOT
+----------------------------------------------
+
+IN
+
+select * 
+from emp
+where deptno IN (10, 20, 30);
+====
+
+BETWEEN
+
+select *
+from emp
+where (salary BETWEEN 1000 AND 5000) and deptno = 30;
+------------------------------------------------------------
+
+NOT
+
+select * 
+from emp
+where deptno != 30;
+====
+
+select *
+from emp
+where not deptno = 30;
+-----------------------------
+
+LIKE
+
+employee name start with A
+select *
+from emp
+where ename like 'A%';
+
+employee name 3rd character is S
+select *
+from emp
+where ename like '_ _ S %'
+--------------------------------------------
+
+There are many, specifically 4 datatype are commonly used
+
+1. CHAR		fixed_length_memory	non_utilised_memory_block_considered_as_SPACE	default_size_1		accept_max_2000_characters
+2. VARCHAR	variable_length_memory  non_utilised_memory_block_considred_as_NULL     default_size_NULL       accept_max_4000_characters
+3. NUMBER
+4. DATE
+----------------------------------------------------------------------------------------------------------------------------------------------
+CONSTRAINTS - set of rules
+
+1. NOT NULL	column doesn't accept NULL  values. Ex. Table_Student	column Sname
+2. UNIQUE	column value must be unique, doesn't accept duplicate Ex. Table_Student column Rollno Mobileno
+3. CHECK 	additional validation Ex. 1 column Mobileno to be 10 characters, Ex. 2 column Password tobe (UpperCase +LowerCase +SpecialChar +Numbers)
+4. PRIMARY KEY  Column which identify record uniquely. Combination of NOT NULL and UNIQUE Ex. Table_Student columm Rollno can be considered as PRIMARY_KEY
+(Table with PRIMARY KEY is called STRONG ENTITY, if not WEAK ENTITY, there can be more than one primary key but one column considered as PRIMARY KEY)
+5. FOREIGN KEY	It's a column which is used to establish a relationship between two tables (parent and child table) - that column will be present in both parent and child table.
+(FOREIGN KEY can accept null and duplicate value, but it won't accept the value which is not present in the parent column)
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+IS
+
+If you want to get the column with cell value with empty or NULL value
+select * 
+from emp
+where commission is NULL;
+---------------------------------------
+
+NOT IN
+NOT BETWEEN
+NOT LIKE
+IS NOT
+-----------------
+
+FUNCTION - SQL use pre-defined function
+1. SRF - Single Row Function - One input One output
+2. MRF - Multi Row Function - Multiple input clustered in group to give out One output
+
+----------------------------------------------------------------------------------------------
+
+MRF - 5 types
+1. count()
+2. min()
+3. max()
+4. sum()
+5. avg()
+(all the MRF will accept single argument)
+ex. select max(commission, salary) from emp; -> Invalid
+-----------------------------------------------------------
+
+count()
+
+select count(distinct salary)
+from emp;
+--------------------------------
+
+min()
+
+select min(commission)
+from emp;
+---------------------------
+
+max()
+
+select max(salary)
+from emp;
+----------------------
+
+sum()
+
+select sum(salary)
+from emp;
+----------------------
+
+avg()
+
+select avg(commission)
+from emp;
+--------------------------
+
+select count(*), min(salary), max(salary)
+from emp;
+----------------------------------------------
+
+Limitation of MRF Multi Row Function
+1. MRF in the end always groups into one single group/cluster and gives one output
+Ex.
+select min(salary)
+from emp
+where min(salary) > 3000;
+O/P : group function is not allowed here.
+
+To overcome the limitation we go with GROUP BY CLAUSE
+--------------------------------------------------------------------------------------------
+
+GROUP BY CLAUSE
+with select clause we cannot write combination of column and MRF, by default all the MRF will create single group and provide single record as output.
+If we want multiple record as O/P from MRF, then we should create multiple groups. GROUP BY CLAUSE is used.
+
+select deptno, count(*), min(salary), max(salary)
+from emp
+where deptno in (10, 20, 30)
+group by deptno;
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+SUB-GROUPPING
+a group is created inside another group, whenever we are writing multiple column in group by clause -> group by clause will create subgroup inside the main group
+
+select deptno, salary, sum(commission)
+from emp
+where salary is not null
+group by salary, deptno
+order by salary desc;
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+HAVING CLAUSE
+if we want to write condition on MRF having clause is used, HAVING CLAUSE is dependent of GROUP BY clause as it execute group by group
+(wheatever column you writing in having 
+
+select branch, min(score), max(score) 	-> 5
+from student				-> 1
+where branch in ('CS', 'EC', 'IS)	-> 2
+group by branch, score			-> 3
+having min(score) <35			-> 4
+order by score desc;			-> 6
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+//WQD 3rd maximum commission
+
+select commission
+from empA
+where 3 = (select count(distinct commission) from empB where A.commission <= B.commision)
+
+//WQD 1st, 3rd, 5th minimum salary
+
+select salary
+from empA
+where (select count(distinct salary) from empB where A.salary >= B.salary) IN (1, 3, 5)
+order by salary ASC;
